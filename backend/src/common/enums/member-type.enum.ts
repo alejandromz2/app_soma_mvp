@@ -1,0 +1,7 @@
+export enum MemberType {
+  EMPLOYEE = 'EMPLOYEE',
+  CONTRACTOR = 'CONTRACTOR',
+  VISITOR = 'VISITOR',
+  SECURITY = 'SECURITY',
+  ADMIN = 'ADMIN',
+}

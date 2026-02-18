@@ -1,0 +1,265 @@
+{
+  "info": {
+    "name": "APP SOMA - Módulo Usuarios",
+    "description": "API Gestión de Usuarios: Auth, Users, Companies, Memberships, Documents",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"firstName\": \"Juan\",\n  \"lastName\": \"Pérez\",\n  \"documentType\": \"DNI\",\n  \"documentNumber\": \"12345678\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Registro de usuario por email y contraseña"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.access_token) pm.collectionVariables.set('token', j.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Login; devuelve JWT. El token se guarda en la variable de colección."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "GET Me",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users/me",
+            "description": "Perfil del usuario autenticado"
+          }
+        },
+        {
+          "name": "PATCH Me",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Juan\",\n  \"lastName\": \"Pérez\",\n  \"phone\": \"999888777\"\n}"
+            },
+            "url": "{{baseUrl}}/users/me",
+            "description": "Actualizar perfil y preferencias"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Companies",
+      "item": [
+        {
+          "name": "List My Companies",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/companies",
+            "description": "Listar empresas del usuario"
+          }
+        },
+        {
+          "name": "Create Company",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ruc\": \"20123456789\",\n  \"legalName\": \"Mi Empresa SAC\",\n  \"tradeName\": \"Mi Empresa\",\n  \"address\": \"Av. Ejemplo 123\"\n}"
+            },
+            "url": "{{baseUrl}}/companies",
+            "description": "Crear empresa con RUC"
+          }
+        },
+        {
+          "name": "GET Company by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/companies/{{companyId}}",
+            "description": "Detalle de empresa (reemplazar companyId)"
+          }
+        },
+        {
+          "name": "GET Company by RUC",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/companies/by-ruc/20123456789",
+            "description": "Buscar empresa por RUC"
+          }
+        },
+        {
+          "name": "Verify Company",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/companies/{{companyId}}/verify",
+            "description": "Verificar empresa (stub en MVP)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Memberships",
+      "item": [
+        {
+          "name": "List Members",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/companies/{{companyId}}/members",
+            "description": "Listar miembros de la empresa"
+          }
+        },
+        {
+          "name": "Invite Member",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nuevo@example.com\",\n  \"memberType\": \"EMPLOYEE\"\n}"
+            },
+            "url": "{{baseUrl}}/companies/{{companyId}}/invitations",
+            "description": "Invitar usuario por email"
+          }
+        },
+        {
+          "name": "Approve Member",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/companies/{{companyId}}/members/{{userId}}/approve",
+            "description": "Aprobar membresía"
+          }
+        },
+        {
+          "name": "Update Member Roles",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roleIds\": []\n}"
+            },
+            "url": "{{baseUrl}}/companies/{{companyId}}/members/{{userId}}/roles",
+            "description": "Asignar roles al miembro"
+          }
+        },
+        {
+          "name": "Remove Member",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/companies/{{companyId}}/members/{{userId}}",
+            "description": "Remover miembro de la empresa"
+          }
+        },
+        {
+          "name": "Leave Company",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/companies/{{companyId}}/members/{{userId}}/leave",
+            "description": "Salir de la empresa (self)"
+          }
+        },
+        {
+          "name": "Bulk Import (CSV/XLSX)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/companies/{{companyId}}/members/import?dryRun=true",
+            "description": "Importación masiva. dryRun=true solo valida."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "List Documents",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/documents?scope=&companyId=",
+            "description": "Listar documentos (query: scope, companyId)"
+          }
+        },
+        {
+          "name": "Create Document",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "scope", "value": "INDEPENDENT", "type": "text" },
+                { "key": "docType", "value": "DNI", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/documents",
+            "description": "Subir documento (metadata + archivo)"
+          }
+        },
+        {
+          "name": "PATCH Document",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"VALID\",\n  \"expiresAt\": \"2026-12-31\"\n}"
+            },
+            "url": "{{baseUrl}}/documents/{{documentId}}",
+            "description": "Actualizar status o expiresAt"
+          }
+        },
+        {
+          "name": "DELETE Document",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/documents/{{documentId}}",
+            "description": "Soft-delete del documento"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+# SQLite
+data/
+*.sqlite
+*.sqlite3
+
+# Dependencies
+node_modules/
+
+# Build
+dist/
+coverage/
+
+# Env
+.env
+.env.local
+
+# Storage (uploads)
+storage/

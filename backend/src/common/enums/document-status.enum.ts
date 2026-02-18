@@ -1,0 +1,6 @@
+export enum DocumentStatus {
+  VALID = 'VALID',
+  EXPIRED = 'EXPIRED',
+  PENDING_REVIEW = 'PENDING_REVIEW',
+  REJECTED = 'REJECTED',
+}

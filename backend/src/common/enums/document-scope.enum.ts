@@ -1,0 +1,4 @@
+export enum DocumentScope {
+  INDEPENDENT = 'INDEPENDENT',
+  COMPANY_DEPENDENT = 'COMPANY_DEPENDENT',
+}
